@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WORKTI 2.0 - 职场人格测试</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container { width: 100%; max-width: 800px; }
+        .card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+        .hidden { display: none !important; }
+        .logo { text-align: center; margin-bottom: 20px; font-size: 4rem; }
+        h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .subtitle { text-align: center; color: #666; font-size: 1.2rem; margin-bottom: 30px; }
+        .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 30px; }
+        .tag { padding: 8px 16px; border-radius: 20px; font-size: 0.9rem; color: white; }
+        .tag:nth-child(1) { background: #f093fb; }
+        .tag:nth-child(2) { background: #4facfe; }
+        .tag:nth-child(3) { background: #43e97b; }
+        .tag:nth-child(4) { background: #fa709a; }
+        .center { text-align: center; }
+        button {
+            padding: 16px 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4); }
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+            margin-right: 10px;
+        }
+        .btn-secondary:hover { background: #e8e8e8; }
+        .progress { margin-bottom: 20px; }
+        .progress-text { font-size: 1rem; color: #667eea; font-weight: 600; margin-bottom: 8px; }
+        .progress-bar {
+            height: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+        .category { font-size: 0.85rem; color: #999; margin-bottom: 10px; letter-spacing: 1px; }
+        .question { font-size: 1.4rem; font-weight: 600; color: #333; margin-bottom: 25px; line-height: 1.5; }
+        .option {
+            padding: 18px 24px;
+            border: 2px solid #e8e8e8;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .option:hover { border-color: #667eea; background: #f8f9ff; }
+        .option.selected { border-color: #667eea; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .option-letter {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            color: #666;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .option.selected .option-letter { background: white; color: #667eea; }
+        .option-text { font-size: 1.1rem; }
+        .footer { margin-top: 30px; padding-top: 20px; border-top: 2px solid #f0f0f0; display: flex; justify-content: space-between; }
+
+        /* 结果页样式 */
+        .result-icon { font-size: 5rem; text-align: center; margin-bottom: 15px; }
+        .result-type { text-align: center; color: #667eea; font-size: 1.1rem; margin-bottom: 10px; }
+        .result-name { font-size: 2.5rem; font-weight: 900; text-align: center; margin-bottom: 10px; color: #333; }
+        .result-tagline { font-size: 1.1rem; color: #666; text-align: center; margin-bottom: 25px; font-style: italic; }
+
+        /* 毒舌评价 */
+        .roast-box {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            color: white;
+        }
+        .roast-title { font-size: 1rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .roast-text { font-size: 1.1rem; line-height: 1.6; }
+
+        /* 真实面目 */
+        .truth-box {
+            background: #f8f9ff;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .section-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; color: #333; }
+        .truth-text { font-size: 1rem; line-height: 1.8; color: #555; }
+
+        /* 个性标签 */
+        .traits { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .trait { padding: 8px 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 20px; font-size: 0.9rem; }
+
+        /* 典型场景 */
+        .scene-box {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .scene-text { font-size: 1rem; line-height: 1.8; color: #333; font-style: italic; }
+
+        /* 数据化前景 */
+        .stats-box {
+            background: #1a1a2e;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            color: white;
+        }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .stat-item { text-align: center; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 12px; }
+        .stat-label { font-size: 0.85rem; color: #aaa; margin-bottom: 5px; }
+        .stat-value { font-size: 1.5rem; font-weight: 700; }
+        .stat-value.high { color: #4cd97b; }
+        .stat-value.medium { color: #f9ca24; }
+        .stat-value.low { color: #ff6b6b; }
+
+        /* 合作关系 */
+        .compatibility { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .comp-item { padding: 15px; border-radius: 12px; text-align: center; }
+        .comp-good { background: #e8f5e9; }
+        .comp-bad { background: #ffebee; }
+        .comp-label { font-size: 0.85rem; color: #666; margin-bottom: 5px; }
+        .comp-name { font-size: 1.1rem; font-weight: 700; color: #333; }
+
+        /* 人生建议 */
+        .advice-box {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        .advice-text { font-size: 1rem; line-height: 1.8; color: #333; }
+
+        @media (max-width: 600px) {
+            .card { padding: 25px; }
+            h1 { font-size: 2.2rem; }
+            .question { font-size: 1.2rem; }
+            .compatibility { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 欢迎页 -->
+        <div id="page-welcome" class="card">
+            <div class="logo">💼✨</div>
+            <h1>WORKTI 2.0</h1>
+            <p class="subtitle">测一测你是哪种职场人格<br>16种人格，精准贴标签，好玩有槽点</p>
+            <div class="tags">
+                <span class="tag">AI会员</span>
+                <span class="tag">GET怪</span>
+                <span class="tag">大厂女孩</span>
+                <span class="tag">卷王之王</span>
+            </div>
+            <div class="center">
+                <button class="btn-primary" onclick="goQuiz()">🚀 开始测试</button>
+            </div>
+        </div>
+
+        <!-- 答题页 -->
+        <div id="page-quiz" class="card hidden">
+            <div class="progress">
+                <div class="progress-text">问题 <span id="q-current">1</span> / <span id="q-total">14</span></div>
+                <div class="progress-bar"><div class="progress-fill" id="q-progress" style="width: 7%"></div></div>
+            </div>
+            <div class="category" id="q-category">题目分类</div>
+            <div class="question" id="q-text">正在加载...</div>
+            <div id="q-options"></div>
+            <div class="footer">
+                <button class="btn-secondary" id="btn-prev" onclick="prevQ()">上一题</button>
+            </div>
+        </div>
+
+        <!-- 结果页 -->
+        <div id="page-result" class="card hidden">
+            <div class="result-icon" id="r-icon">🎯</div>
+            <div class="result-type">你的职场人格是</div>
+            <div class="result-name" id="r-name"></div>
+            <div class="result-tagline" id="r-tagline"></div>
+
+            <!-- 毒舌评价 -->
+            <div class="roast-box">
+                <div class="roast-title">💀 毒舌直击</div>
+                <div class="roast-text" id="r-roast"></div>
+            </div>
+
+            <!-- 真实面目 -->
+            <div class="truth-box">
+                <div class="section-title">🎭 真实面目</div>
+                <div class="truth-text" id="r-truth"></div>
+            </div>
+
+            <!-- 个性标签 -->
+            <div class="section-title">🏷️ 个性标签</div>
+            <div class="traits" id="r-traits"></div>
+
+            <!-- 典型场景 -->
+            <div class="scene-box">
+                <div class="section-title">🎬 典型场景</div>
+                <div class="scene-text" id="r-scene"></div>
+            </div>
+
+            <!-- 数据化前景 -->
+            <div class="stats-box">
+                <div class="section-title" style="color: white; margin-bottom: 15px;">📊 职场生存数据</div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-label">存活率</div>
+                        <div class="stat-value" id="r-survive"></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">被裁概率</div>
+                        <div class="stat-value" id="r-layoff"></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">加班耐力</div>
+                        <div class="stat-value" id="r-ot"></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">装死指数</div>
+                        <div class="stat-value" id="r-pretend"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 合作关系 -->
+            <div class="section-title">🤝 人际关系</div>
+            <div class="compatibility">
+                <div class="comp-item comp-good">
+                    <div class="comp-label">最佳搭档</div>
+                    <div class="comp-name" id="r-good"></div>
+                </div>
+                <div class="comp-item comp-bad">
+                    <div class="comp-label">天生克星</div>
+                    <div class="comp-name" id="r-bad"></div>
+                </div>
+            </div>
+
+            <!-- 人生建议 -->
+            <div class="advice-box">
+                <div class="section-title">💡 人生建议</div>
+                <div class="advice-text" id="r-advice"></div>
+            </div>
+
+            <div class="center">
+                <button class="btn-primary" onclick="restart()">🔄 再测一次</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 16种人格定义（新维度版）
+        const types = {
+            '大厂表演家': {
+                icon: '🎬',
+                tagline: '上班摸鱼划水靠同事carry，下班美美发大厂vlog',
+                roast: '你活在滤镜里，工位是你的摄影棚，KPI是别人的事，你的KPI是朋友圈点赞数。',
+                truth: '表面光鲜亮丽，实际上每天花2小时P图，1小时想文案，真正工作30分钟。你的"忙碌"是一种行为艺术，电脑开着Excel，手机疯狂修图。',
+                traits: ['社交媒体达人', '拍照小能手', '氛围组担当', '演技派', 'P图十级'],
+                scene: '下午三点，你第5次去洗手间补妆，回来后在工位上摆出认真工作的姿势，拍下电脑屏幕（显示的是别人的代码），配文："又是一个充实的下午💪 #大厂生活 #加班使我快乐"。实际你刚才在洗手间刷了20分钟小红书。',
+                stats: { survive: '85%', layoff: '15%', ot: '20%', pretend: '95%' },
+                good: '反内卷先锋',
+                bad: '卷王之王',
+                advice: '少花点时间P图，多花点时间提升真本事。滤镜救得了一时，救不了一世。'
+            },
+            '卷王之王': {
+                icon: '📖',
+                tagline: '早C晚C生呼吸C死，一天不卷活不起',
+                roast: '你是职场永动机，但你的同事只想让你关机。你把内卷当成信仰，把加班当成荣耀。',
+                truth: '凌晨2点还在改PPT，周末主动申请加班，年假从来不用。你身体在崩溃边缘，但精神在巅峰。你害怕停下来，因为停下来就会思考：我在卷什么？',
+                traits: ['自律狂魔', '学习症晚期', '数据控', '成长迷', '永动机'],
+                scene: '凌晨1点，你在工作群发了一条消息："刚把明天汇报的PPT改完第18版，大家觉得封面用蓝色还是紫色？"配图是咖啡杯和满屏的代码。10分钟后你@所有人："怎么都不回消息？都睡了吗？"',
+                stats: { survive: '70%', layoff: '30%', ot: '99%', pretend: '5%' },
+                good: '天选打工人',
+                bad: '大厂表演家',
+                advice: '身体才是革命的本钱，007拼到最后可能只剩ICU。学会休息，才能走得更远。'
+            },
+            '反内卷先锋': {
+                icon: '😴',
+                tagline: '卷是卷不动的，心是放飞自我的',
+                roast: '你是职场反骨仔，领导眼中的钉子户，同事心中的精神领袖。',
+                truth: '你把"到点下班"刻进DNA，把"关我屁事"挂在嘴边。你早就看透了，公司离了谁都能转，但你离了生活就什么都没了。',
+                traits: ['生活家', '反PUA达人', '准时下班', '世界观清醒', '摸鱼艺术家'],
+                scene: '周五下午5:59，你准时合上电脑，在所有人震惊的目光中背起包。领导说"等一下开个会"，你说"我约了牙医，下周再说"。实际上你约了的是楼下的奶茶店和王者荣耀。',
+                stats: { survive: '90%', layoff: '10%', ot: '5%', pretend: '80%' },
+                good: '大厂表演家',
+                bad: '卷王之王',
+                advice: '坚持自己很好，但别太过分，毕竟还要领工资。学会在坚持底线和保住工作之间找平衡。'
+            },
+            '天选打工人': {
+                icon: '⚡',
+                tagline: '工作是我的快乐源泉，我爱工作！',
+                roast: '你是被资本家洗脑最成功的案例，天生的韭菜，自带光合作用。',
+                truth: '你真的热爱工作，不是装的。别人上班如上坟，你上班如回家。你真心相信自己在创造价值，虽然有时候你也会疑惑：我为什么这么快乐？',
+                traits: ['正能量', '热情满满', '自驱力MAX', '团队小太阳', '天然呆'],
+                scene: '周一早上8点，你是第一个到公司的人。你哼着歌泡好咖啡，把工位收拾得一尘不染，然后在群里发："新的一周元气满满！大家早安呀~☀️"配上自己做的早餐摆拍。同事们都怀疑你是不是被绑架了。',
+                stats: { survive: '95%', layoff: '5%', ot: '70%', pretend: '10%' },
+                good: '卷王之王',
+                bad: '摸鱼组长',
+                advice: '保持热情很珍贵，但也别忘了工作只是生活的一部分。别把你的全部价值都寄托在职场上。'
+            },
+            'GET怪': {
+                icon: '👌',
+                tagline: '一味GET，万事OK，其实什么都没Get到',
+                roast: '你是职场复读机，对话终结者，领导以为你很乖，其实你只是在自动回复。',
+                truth: '你的"收到"是肌肉记忆，你的"明白"是条件反射。你说的比做的好听一百倍，但你的真实状态是："我在说什么？""这是什么？""我该怎么办？"',
+                traits: ['社交节奏师', '工具人精神', '观察者', '矛盾体', '复读机'],
+                scene: '工作群里领导发了一大段需求，你秒回"收到！👌"和"明白！💪"。然后你盯着屏幕看了10分钟，完全没看懂需求是什么。最后你私聊同事："刚才老板说的是啥意思？"同事回你："我也不知道，我也在等别人问。"',
+                stats: { survive: '75%', layoff: '25%', ot: '40%', pretend: '85%' },
+                good: '和事佬',
+                bad: '仰望大佬',
+                advice: '别只顾着GET，不懂就问。装懂最后害的是自己，勇于承认不懂才是真正的职场智慧。'
+            },
+            '仰望大佬': {
+                icon: '🤔',
+                tagline: '大佬说的都对，我只是个小透明',
+                roast: '你是权威的舔狗，大佬的人形挂件，永远活在别人的阴影里。',
+                truth: '你对权威有一种不由自主的崇拜，每句话都要加上"您觉得呢"。你不是没想法，只是觉得大佬想的肯定比你全面。你的谦逊已经变成了自卑。',
+                traits: ['尊重权威', '谦逊', '思考者', '跟随者', '小透明'],
+                scene: '会议上大佬提出了一个明显有问题的方案，所有人都看出来了但没人说。你犹豫了一下，想说点什么，但最后只是点点头说："大佬考虑得真全面，我完全没想到这一层。"会后你默默收拾大佬没喝完的咖啡杯。',
+                stats: { survive: '60%', layoff: '40%', ot: '50%', pretend: '70%' },
+                good: '专业背锅侠',
+                bad: 'GET怪',
+                advice: '大佬也是人，也会犯错。你有自己的价值，学会表达真实想法，别总是当应声虫。'
+            },
+            '和事佬': {
+                icon: '🤝',
+                tagline: '大家都是朋友，闹了就吃顿饭吧',
+                roast: '你是职场老好人，专业背锅预备役，为了和谐可以牺牲一切。',
+                truth: '你见不得冲突，听不得吵架。你的最高理想是世界和平，最低底线是没有底线。你总是委屈自己成全别人，然后半夜在被窝里生闷气。',
+                traits: ['协调大师', '情商高', '包容心', '消防员', '老好人'],
+                scene: '两个同事为了需求吵得不可开交，你一个箭步冲上去："哎呀别生气，大家都是为项目好，晚上我请大家吃火锅，这事就这么算了哈！"最后你垫付了2000块火锅钱，问题一个都没解决，但你觉得自己维护了团队和谐。',
+                stats: { survive: '80%', layoff: '20%', ot: '60%', pretend: '75%' },
+                good: 'GET怪',
+                bad: '吵架王',
+                advice: '不是每次都要当和事佬，有时候冲突是必要的。学会设立边界，别为了和谐牺牲原则。'
+            },
+            '吵架王': {
+                icon: '💥',
+                tagline: '我这人从不藏着掖着，有火就发',
+                roast: '你是职场火药桶，会议室恐怖分子， HR的重点关注对象。',
+                truth: '你性格直率，有什么说什么，从不拐弯抹角。在你看来，偷偷摸摸不如直来直去。虽然有时候话说得太直会伤人，但你觉得假话不如真话，长痛不如短痛。',
+                traits: ['快人快语', '真性情', '战斗力MAX', '快刀斩乱麻', '火药桶'],
+                scene: '会议上有人提出了一个愚蠢的想法，你直接打断："这个方案不行，完全行不通，我上次就说过这个问题。"会议室一片死寂，气氛降到冰点。你环视一周："怎么？我说错了吗？"',
+                stats: { survive: '50%', layoff: '50%', ot: '30%', pretend: '20%' },
+                good: '专业背锅侠',
+                bad: '和事佬',
+                advice: '真话可以好好说，耿直不是伤人的借口。学会包装你的意见，让别人更容易接受。'
+            },
+            '专业背锅侠': {
+                icon: '🧙',
+                tagline: '这口锅，我来背',
+                roast: '你是职场圣母，背锅专业户，公司的定海神针（自封的）。',
+                truth: '你是那个总是默默承受一切的人。项目出问题了？你顶上。有人要找人负责？你站出来。你有种不由自主的使命感，觉得自己就是那个救世主。',
+                traits: ['担当', '可靠', '责任感爆棚', '主人翁精神', '圣母'],
+                scene: '项目延期了，复盘会上大家互相甩锅。你突然站起来说："别说了，是我的问题，我没有协调好资源，没有把控好进度，没有预判到风险。我来写复盘报告，我来承担后果。"会后你一个人加班写报告写到凌晨3点。',
+                stats: { survive: '65%', layoff: '35%', ot: '90%', pretend: '15%' },
+                good: '吵架王',
+                bad: '踢皮球专家',
+                advice: '有担当是好事，但不是你的锅别乱背。学会区分责任和背锅，保护好自己才能走得更远。'
+            },
+            '踢皮球专家': {
+                icon: '⚽',
+                tagline: '这不是我的责任，找XX部门',
+                roast: '你是职场太极宗师，责任规避大师，精致的利己主义者。',
+                truth: '你有一套完美的"拒绝话术"，总能让别人觉得是他们该做的事情。你的字典里没有"负责"两个字，只有"这不是我的事"。虽然有时候会被发现，但你总能找到合理的解释。',
+                traits: ['精致利己', '话术大师', '责任规避', '战略家', '太极宗师'],
+                scene: '有人来找你协助一个需求，你微笑着说："这个需求不在我们部门的OKR里，建议你先找产品确认一下优先级，再找技术评估一下可行性，最后让老板拍个板。我这边暂时排不进去，你看看能不能找别人？"对方走了半小时才发现，你什么都没做但好像很有道理。',
+                stats: { survive: '55%', layoff: '45%', ot: '10%', pretend: '90%' },
+                good: '大厂表演家',
+                bad: '专业背锅侠',
+                advice: '推卸责任短期爽，长期会没人愿意跟你合作。适度承担一些边界模糊的工作，才能建立信任和影响力。'
+            },
+            '万能补位': {
+                icon: '🔧',
+                tagline: '哪里需要哪里搬，我是职场砖',
+                roast: '你是职场万金油，救火队长，但永远成不了主角。',
+                truth: '你是那个什么都能干、什么都得干的人。其他部门缺人了？找你。有人请假了？找你。你就像职场的"消防员"，哪里有火情就冲到哪里。但你心里清楚，你永远是备选，不是首选。',
+                traits: ['多面手', '适应力强', '乐于助人', '耐操', '万金油'],
+                scene: '今天你在帮销售做PPT，明天你在帮技术写文档，后天你在帮HR整理档案。有人问你会什么，你说"我什么都会一点"。年终绩效你拿了个B，评语是"贡献不够聚焦"。你苦笑，不是我不聚焦，是你们哪里需要就往哪里搬啊。',
+                stats: { survive: '70%', layoff: '30%', ot: '75%', pretend: '40%' },
+                good: '专业背锅侠',
+                bad: '隐形人',
+                advice: '多面手很好，但也要有自己的核心竞争力。学会说不，把精力放在能体现价值的事情上。'
+            },
+            '隐形人': {
+                icon: '👻',
+                tagline: '你存在过，但又好像没存在',
+                roast: '你是职场幽灵，工位上的装饰物，年会抽奖都抽不到你的透明人。',
+                truth: '你是那个总是在工位上，但好像又不在工位上的人。开会不发言，吃饭不现身，下班消失得无影无踪。你喜欢独立工作，不打扰别人，也不想被打扰。有时候你会怀疑，如果明天我不来，会有人发现吗？',
+                traits: ['独行侠', '低调', '高效', '线上生物', '透明人'],
+                scene: '入职三个月，还有人不知道你叫什么。部门聚餐你找借口不去，团建活动你装病请假。你按时完成工作，但从不主动汇报。年终360评估，同事对你的评价是"好像有这么个人，但没什么印象"。你看着评语，不知道是该高兴还是难过。',
+                stats: { survive: '45%', layoff: '55%', ot: '20%', pretend: '95%' },
+                good: '幻想逃离者',
+                bad: '天选打工人',
+                advice: '低调是好事，但太过隐形会被遗忘。适度展示自己，让别人知道你的价值，才能在职场活下去。'
+            },
+            '幻想逃离者': {
+                icon: '🌌',
+                tagline: '心在泰国，身在工位',
+                roast: '你是职场行尸走肉，灵魂早已辞职，只剩肉体在打卡。',
+                truth: '你的身体在工位上，灵魂却在旅行。你的收藏夹里全是旅游攻略，但你的弹窗却在显示"提交deadline还有3天"。你总是在心里计划着下一次旅行，却每次都被工作拖住脚步。你告诉自己"再攒点钱就辞职"，但钱永远攒不够。',
+                traits: ['理想主义者', '旅行爱好者', '探索欲', '灵魂自由', '行尸走肉'],
+                scene: '早上9点，你坐在工位上，打开的不是工作文档，而是飞猪上的机票。你在心里盘算："如果现在辞职，存款够我活几个月？"你算了半小时，结论是3个月。你叹了口气，打开Excel继续填表，心里想着"下个月一定要辞职"。',
+                stats: { survive: '40%', layoff: '60%', ot: '15%', pretend: '88%' },
+                good: '反内卷先锋',
+                bad: '卷王之王',
+                advice: '要么真走，要么真留。别在幻想中消耗自己，决定了就行动，拖延只会让你更痛苦。'
+            },
+            '春风得意者': {
+                icon: '💅',
+                tagline: '能力不足，但幸运拉满',
+                roast: '你是职场锦鲤，运气型选手，让努力的人看了想跳楼。',
+                truth: '你就是那个"会哭的孩子有奶吃"的活生生案例。明明能力并不出众，但总能偶然得到好机会、遇到贵人。别人觉得你走运，但你觉得这是实力的一部分（虽然你也不确定是哪部分）。',
+                traits: ['锦鲤体质', '贵人运', '机遇型', '生存大师', '幸运儿'],
+                scene: '你刚来公司3个月，因为一次偶然的机会给VP汇报了一次，VP很喜欢你，直接把你调到了核心项目组。老员工们面面相觑，你也不知道发生了什么，只是礼貌地说了声"谢谢领导信任"。后来你听说，那天VP只是随便选了个人，正好你坐在门口。',
+                stats: { survive: '92%', layoff: '8%', ot: '35%', pretend: '60%' },
+                good: '大厂表演家',
+                bad: '专业背锅侠',
+                advice: '运气是一时的，能力是永恒的。趁着好运还在，赶紧提升真本事，不然运气用完那天会很惨。'
+            },
+            '情绪水晶体': {
+                icon: '💕',
+                tagline: '今天也是为工作流泪的一天',
+                roast: '你是职场林黛玉，情绪外露型选手，看什么都想哭。',
+                truth: '你是职场的"感性代表"，对工作投入大量情感。项目成功了你比谁都高兴，被批评了你会伤心好久。你觉得工作不只是赚钱，更是实现价值的方式。虽然有时候会因为情绪化被说"不够职业"，但你觉得这是真诚。',
+                traits: ['感性', '资深戏精', '情感投入', '共情能力强', '林黛玉'],
+                scene: '项目上线成功了，你第一个在群里发了一大段感言，写到动情处还掉了几滴眼泪。被领导批评了一句，你躲在洗手间哭了20分钟。同事都觉得你太敏感，但你觉得他们太冷漠。你发了一条朋友圈："有些心情，只有自己懂。"配图是一杯奶茶。',
+                stats: { survive: '55%', layoff: '45%', ot: '45%', pretend: '30%' },
+                good: '天选打工人',
+                bad: '踢皮球专家',
+                advice: '感性很好，但职场需要理性。学会管理情绪，别把工作太当回事，保护好你的玻璃心。'
+            },
+            '催眠师': {
+                icon: '💤',
+                tagline: '八小时睡眠是我的底线',
+                roast: '你是职场睡神，咖啡因免疫者，午睡文化的坚定捍卫者。',
+                truth: '你是职场的"睡神"，认为睡眠是最重要的事情。下午三点必须睡午觉，凌晨两点必须入睡，加班到十点绝对不行。你觉得睡好才能工作好，虽然有时候会被认为"不够进取"，但你坚持自己的原则。',
+                traits: ['睡眠为王', '养生', '生物钟', '爱自己', '睡神'],
+                scene: '下午2:59，你设好的闹钟响了。你准时拿出折叠床、眼罩、耳塞，在工位旁边躺下。领导路过看了一眼，你假装没看见，心里想"反正我工作做完了，睡个午觉怎么了"。3点45分，你准时醒来，精神饱满地继续摸鱼。',
+                stats: { survive: '75%', layoff: '25%', ot: '5%', pretend: '85%' },
+                good: '反内卷先锋',
+                bad: '卷王之王',
+                advice: '爱睡觉很好，但别睡过头。职场是讲究产出的地方，睡够了就要好好干活，不然真的会被优化。'
+            }
+        };
+
+        // 14道新测试题（小红书热梗版）
+        const questions = [
+            {
+                cat: '🤖 AI 会员',
+                q: '你会自费购买GPT、Claude等付费AI会员用于上班吗？',
+                opts: ['冲！工欲善其事必先利其器，这钱必须花', '用公司账号嫖，被抓再说', '坚决不花，工资还没捂热呢', '找同事拼单，AA制才是打工人的智慧'],
+                dims: [{work:2,act:1,coop:0,presence:1}, {work:0,act:1,coop:-1,presence:0}, {work:-2,act:-1,coop:0,presence:0}, {work:0,act:0,coop:2,presence:0}]
+            },
+            {
+                cat: '💬 工作群回复',
+                q: '晚上11点，领导在工作群@你，你会？',
+                opts: ['秒回"收到！马上处理！"', '已读不回，假装睡着了', '设置自动回复，明早再说', '回个表情包，然后继续刷剧'],
+                dims: [{work:3,act:2,coop:1,presence:2}, {work:-2,act:0,coop:-1,presence:-1}, {work:-1,act:0,coop:0,presence:0}, {work:-2,act:-1,coop:-1,presence:-1}]
+            },
+            {
+                cat: '🖥️ 工位显示器',
+                q: '你的显示器现在显示的是？',
+                opts: ['Excel/PPT等正经工作界面', 'B站/小红书摸鱼中', '微信聊天窗口', '伪装的代码界面，实际在逛淘宝'],
+                dims: [{work:2,act:0,coop:0,presence:0}, {work:-2,act:-1,coop:0,presence:-1}, {work:-1,act:0,coop:-1,presence:0}, {work:-1,act:2,coop:0,presence:0}]
+            },
+            {
+                cat: '🎯 团建心态',
+                q: 'HR通知周末去郊区团建，你会？',
+                opts: ['兴奋地准备游戏和零食', '找理由请假："家里有事"', '表面开心，内心骂娘', '直接问："能不去吗？不去扣钱吗？"'],
+                dims: [{work:0,act:2,coop:2,presence:2}, {work:0,act:-1,coop:-2,presence:-1}, {work:0,act:2,coop:0,presence:1}, {work:0,act:-1,coop:-3,presence:0}]
+            },
+            {
+                cat: '📈 内卷看法',
+                q: '看到同事晚上9点还在公司，你会？',
+                opts: ['暗自发誓：明天我也要加班', '心里嘲笑：又在表演给领导看', '默默收拾东西准点走人', '发消息问候："还没走啊？辛苦了！"'],
+                dims: [{work:3,act:0,coop:0,presence:1}, {work:0,act:2,coop:0,presence:0}, {work:-3,act:-1,coop:0,presence:0}, {work:0,act:1,coop:1,presence:0}]
+            },
+            {
+                cat: '👥 开会状态',
+                q: '周一早会，领导滔滔不绝讲了一小时，你会？',
+                opts: ['认真做笔记，积极发言', '假装记笔记，实际在涂鸦', '全程发呆，思考中午吃什么', '偷偷用手机处理其他工作'],
+                dims: [{work:2,act:2,coop:1,presence:2}, {work:0,act:2,coop:0,presence:0}, {work:-2,act:-2,coop:-1,presence:-2}, {work:0,act:-1,coop:0,presence:-1}]
+            },
+            {
+                cat: '🆘 同事请求',
+                q: '同事找你帮忙做他的工作，你会？',
+                opts: ['爽快答应："没问题！包在我身上！"', '委婉拒绝："我手头也有急事..."', '答应下来，然后拖着不做', '直接甩锅："这个不在我职责范围"'],
+                dims: [{work:1,act:1,coop:3,presence:1}, {work:0,act:0,coop:-1,presence:0}, {work:-1,act:-1,coop:-2,presence:-1}, {work:-1,act:-1,coop:-3,presence:0}]
+            },
+            {
+                cat: '🏢 公司文化',
+                q: '公司倡导"996是福报"，你的态度是？',
+                opts: ['真心认同，为公司奋斗是我的荣幸', '表面认同，心里骂资本家', '准备简历，随时跑路', '表面上反对，实际上卷得飞起'],
+                dims: [{work:3,act:2,coop:1,presence:2}, {work:0,act:2,coop:0,presence:1}, {work:-3,act:0,coop:-1,presence:-1}, {work:2,act:1,coop:0,presence:1}]
+            },
+            {
+                cat: '📱 下班后的工作微信',
+                q: '下班路上收到工作微信，你会？',
+                opts: ['立刻停车回复处理', '到家再说，现在开车不方便', '设置免打扰，明早再看', '假装没看到，继续听歌'],
+                dims: [{work:3,act:1,coop:1,presence:1}, {work:0,act:0,coop:0,presence:0}, {work:-2,act:0,coop:-1,presence:-1}, {work:-2,act:-1,coop:-1,presence:-1}]
+            },
+            {
+                cat: '🍻 周五聚餐',
+                q: '周五晚上同事约聚餐，你会？',
+                opts: ['开心参加，巩固同事关系', '勉强参加，怕不去不合群', '直接拒绝："我约了朋友"', '答应去，然后临时鸽了'],
+                dims: [{work:0,act:1,coop:2,presence:2}, {work:0,act:1,coop:1,presence:0}, {work:0,act:-1,coop:-1,presence:0}, {work:0,act:-1,coop:-2,presence:-1}]
+            },
+            {
+                cat: '🎨 工位摆设',
+                q: '你的工位风格是？',
+                opts: ['极简主义，随时能跑路', '温馨居家，绿植照片手办齐全', '专业商务，彰显精英气质', '一片狼藉，但找得到东西'],
+                dims: [{work:0,act:0,coop:0,presence:-1}, {work:1,act:1,coop:1,presence:2}, {work:2,act:2,coop:0,presence:2}, {work:0,act:-1,coop:0,presence:-2}]
+            },
+            {
+                cat: '❌ 处理同事错误',
+                q: '发现同事的工作出了错，你会？',
+                opts: ['私下提醒他，帮他一起改', '在群里@他，让他自己处理', '假装没看见，反正不是我的锅', '直接改好，不告诉他'],
+                dims: [{work:1,act:0,coop:2,presence:0}, {work:0,act:1,coop:-2,presence:1}, {work:-1,act:-1,coop:-2,presence:-1}, {work:1,act:0,coop:1,presence:0}]
+            },
+            {
+                cat: '💰 升职加薪谈判',
+                q: '跟领导谈加薪，你会怎么说？',
+                opts: ['直接提："我想涨薪20%"', '旁敲侧击："最近生活成本涨了..."', '不敢提，等老板主动给', '先诉苦，再提要求'],
+                dims: [{work:1,act:2,coop:0,presence:2}, {work:1,act:1,coop:1,presence:1}, {work:0,act:-1,coop:1,presence:-2}, {work:0,act:0,coop:2,presence:0}]
+            },
+            {
+                cat: '📕 大厂女孩内容',
+                q: '刷到"大厂女孩5点起床自律Vlog"，你的反应是？',
+                opts: ['受刺激了，明天我也要早起', '嗤之以鼻：又在贩卖焦虑', '默默收藏，然后继续躺平', '怀疑人生：我们活在同一个世界吗？'],
+                dims: [{work:2,act:2,coop:0,presence:2}, {work:-1,act:0,coop:0,presence:0}, {work:-2,act:0,coop:0,presence:-1}, {work:-1,act:-1,coop:-1,presence:0}]
+            }
+        ];
+
+        const names = ['大厂表演家','幻想逃离者','反内卷先锋','天选打工人','GET怪','踢皮球专家','和事佬','专业背锅侠','春风得意者','隐形人','情绪水晶体','仰望大佬','卷王之王','催眠师','万能补位','吵架王'];
+
+        let current = 0, answers = [];
+        // 四大维度：卷度(Work)、表演度(Act)、配合度(Cooperate)、存在感(Presence)
+        let dimensions = { work: 0, act: 0, coop: 0, presence: 0 };
+
+        function goQuiz() {
+            document.getElementById('page-welcome').classList.add('hidden');
+            document.getElementById('page-quiz').classList.remove('hidden');
+            current = 0; answers = new Array(questions.length).fill(-1);
+            dimensions = { work: 0, act: 0, coop: 0, presence: 0 };
+            showQ();
+        }
+
+        function showQ() {
+            const q = questions[current];
+            document.getElementById('q-current').textContent = current + 1;
+            document.getElementById('q-total').textContent = questions.length;
+            document.getElementById('q-progress').style.width = ((current + 1) / questions.length * 100) + '%';
+            document.getElementById('q-category').textContent = q.cat;
+            document.getElementById('q-text').textContent = q.q;
+
+            const optsDiv = document.getElementById('q-options');
+            optsDiv.innerHTML = '';
+            q.opts.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = 'option' + (answers[current] === i ? ' selected' : '');
+                div.innerHTML = `<div class="option-letter">${String.fromCharCode(65+i)}</div><div class="option-text">${opt}</div>`;
+                div.onclick = () => pick(i);
+                optsDiv.appendChild(div);
+            });
+
+            document.getElementById('btn-prev').style.visibility = current === 0 ? 'hidden' : 'visible';
+        }
+
+        function pick(i) {
+            answers[current] = i;
+            document.querySelectorAll('.option').forEach((el, idx) => el.classList.toggle('selected', idx === i));
+            setTimeout(() => current < questions.length - 1 ? (current++, showQ()) : showResult(), 250);
+        }
+
+        function prevQ() { if (current > 0) { current--; showQ(); } }
+
+        function showResult() {
+            // 计算四大维度得分 (-7 到 +7)
+            answers.forEach((a, qi) => {
+                if (a >= 0 && questions[qi].dims) {
+                    const dim = questions[qi].dims[a];
+                    dimensions.work += dim.work;
+                    dimensions.act += dim.act;
+                    dimensions.coop += dim.coop;
+                    dimensions.presence += dim.presence;
+                }
+            });
+
+            // 根据维度匹配人格
+            const resultName = matchPersonality(dimensions);
+            const t = types[resultName];
+
+            document.getElementById('page-quiz').classList.add('hidden');
+            document.getElementById('page-result').classList.remove('hidden');
+
+            document.getElementById('r-icon').textContent = t.icon;
+            document.getElementById('r-name').textContent = resultName;
+            document.getElementById('r-tagline').textContent = t.tagline;
+            document.getElementById('r-roast').textContent = t.roast;
+            document.getElementById('r-truth').textContent = t.truth;
+            document.getElementById('r-scene').textContent = t.scene;
+            document.getElementById('r-good').textContent = t.good;
+            document.getElementById('r-bad').textContent = t.bad;
+            document.getElementById('r-advice').textContent = t.advice;
+
+            // 设置统计数据样式
+            const surviveEl = document.getElementById('r-survive');
+            surviveEl.textContent = t.stats.survive;
+            surviveEl.className = 'stat-value ' + (parseInt(t.stats.survive) >= 80 ? 'high' : parseInt(t.stats.survive) >= 50 ? 'medium' : 'low');
+
+            const layoffEl = document.getElementById('r-layoff');
+            layoffEl.textContent = t.stats.layoff;
+            layoffEl.className = 'stat-value ' + (parseInt(t.stats.layoff) <= 20 ? 'high' : parseInt(t.stats.layoff) <= 40 ? 'medium' : 'low');
+
+            const otEl = document.getElementById('r-ot');
+            otEl.textContent = t.stats.ot;
+            otEl.className = 'stat-value ' + (parseInt(t.stats.ot) >= 70 ? 'low' : parseInt(t.stats.ot) >= 30 ? 'medium' : 'high');
+
+            const pretendEl = document.getElementById('r-pretend');
+            pretendEl.textContent = t.stats.pretend;
+            pretendEl.className = 'stat-value ' + (parseInt(t.stats.pretend) >= 80 ? 'high' : parseInt(t.stats.pretend) >= 50 ? 'medium' : 'low');
+
+            const traitsDiv = document.getElementById('r-traits');
+            traitsDiv.innerHTML = '';
+            t.traits.forEach(tr => { const d = document.createElement('div'); d.className = 'trait'; d.textContent = tr; traitsDiv.appendChild(d); });
+        }
+
+        // 根据维度匹配人格
+        function matchPersonality(d) {
+            // 定义每个人格的理想维度特征
+            const personalities = {
+                '大厂表演家':       { work: -2, act: 3, coop: 0, presence: 2 },
+                '卷王之王':         { work: 3, act: 1, coop: 0, presence: 1 },
+                '反内卷先锋':       { work: -3, act: -1, coop: 0, presence: 0 },
+                '天选打工人':       { work: 2, act: 2, coop: 1, presence: 2 },
+                'GET怪':             { work: 0, act: 1, coop: 2, presence: -1 },
+                '仰望大佬':         { work: 1, act: -1, coop: 2, presence: -2 },
+                '和事佬':           { work: 0, act: 0, coop: 3, presence: 1 },
+                '吵架王':           { work: 1, act: 2, coop: -3, presence: 2 },
+                '专业背锅侠':       { work: 2, act: 1, coop: 2, presence: 0 },
+                '踢皮球专家':       { work: -2, act: -1, coop: -2, presence: 0 },
+                '万能补位':         { work: 1, act: 0, coop: 1, presence: 1 },
+                '隐形人':           { work: 0, act: -2, coop: -1, presence: -3 },
+                '幻想逃离者':       { work: -3, act: 0, coop: -2, presence: -2 },
+                '春风得意者':       { work: 1, act: 2, coop: 1, presence: 2 },
+                '情绪水晶体':       { work: 1, act: 1, coop: 0, presence: 1 },
+                '催眠师':           { work: -2, act: -2, coop: 0, presence: -1 }
+            };
+
+            let bestMatch = '大厂表演家', bestScore = -999;
+            for (const [name, dims] of Object.entries(personalities)) {
+                // 计算欧式距离（越小越匹配）
+                const dist = Math.sqrt(
+                    Math.pow(d.work - dims.work, 2) +
+                    Math.pow(d.act - dims.act, 2) +
+                    Math.pow(d.coop - dims.coop, 2) +
+                    Math.pow(d.presence - dims.presence, 2)
+                );
+                // 负分越高越好
+                const score = -dist;
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestMatch = name;
+                }
+            }
+            return bestMatch;
+        }
+
+        function restart() {
+            document.getElementById('page-result').classList.add('hidden');
+            document.getElementById('page-welcome').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
